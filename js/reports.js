@@ -2,8 +2,9 @@
 window.PowerCapReport = {
   text(state, cable, form){
     const b=PowerCapProducts.brandSpec(form.brand);
-    const f=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2});
-    return `POWERCAP SMART PRO — MEMORIAL DE CÁLCULO V4
+    const f=n=>n==null||!Number.isFinite(n)?'—':Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2});
+    return `POWERCAP SMART PRO — MEMÓRIA DE CÁLCULO DIDÁTICA V4 — PC-AUD-2026-12-09-01
+NÃO AUTORIZA FABRICAÇÃO OU INSTALAÇÃO. Ampacidades e critérios de seleção não homologados.
 
 CLIENTE: ${form.client}
 PROJETO: ${form.projectName}
@@ -20,17 +21,19 @@ Icc utilizada: ${f(state.iccA/1000)} kA
 
 2. CORREÇÃO DO FATOR DE POTÊNCIA
 Q1 = ${f(state.q1)} kvar
-Q2 = ${f(state.q2)} kvar
+Q alvo = ${f(state.qTarget)} kvar
+Q remanescente estimado = ${f(state.q2)} kvar
+FP estimado = ${f(state.fpAchieved)}
 Qc = ${f(state.qc)} kvar
-Banco comercial = ${f(state.bank)} kvar
+Banco em passos didáticos de 5 kvar = ${f(state.bank)} kvar
 Corrente nominal = ${f(state.ic)} A
 Corrente de projeto = 1,43 × Ic = ${f(state.idesign)} A
 
 3. PROTEÇÃO
-Disjuntor preliminar = ${state.breaker} A
+Disjuntor indicativo = ${state.breaker??'não selecionado'} A
 Icu selecionado = ${f(form.icu)} kA
 Icc = ${f(state.iccA/1000)} kA
-Status Icu = ${cable.icuOk?'APROVADO':'REPROVADO'}
+Status Icu = ${cable.icuOk?'Atende à triagem':'Não atende'}
 
 4. CABOS
 Material = ${form.material.toUpperCase()}
@@ -41,7 +44,7 @@ Agrupamento = ${form.grouping} circuito(s)
 kt = ${f(cable.kt)}
 kg = ${f(cable.kg)}
 Seção por curto ≥ ${f(cable.sShort)} mm²
-Seção selecionada = ${cable.chosen} mm²
+Seção indicativa = ${cable.chosen??'sem seção na faixa simulada'} mm²
 Iz corrigida ≈ ${f(cable.izCorr)} A
 Queda estimada = ${f(cable.drop)} %
 
@@ -59,7 +62,7 @@ ${b.name}
 Capacitores: ${b.cap}
 Contatores: ${b.cont}
 Controlador: ${b.ctrl}
-Reator: ${state.hd.p===7?b.react7:state.hd.p===14?b.react14:'não requerido na triagem atual'}
+Reator: ${state.hd.p===7?b.react7:state.hd.p===14?b.react14:'a definir após estudo'}
 Proteção: ${b.breaker}
 
 7. STATUS
